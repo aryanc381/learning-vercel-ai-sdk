@@ -1,6 +1,7 @@
 import { runAgent } from './agent.js'
 import { terminal } from './lib/terminal.js'
 import { dim, usageLine } from './lib/format.js'
+import { closeDanglingToolCalls } from './lib/history.js'
 import { loadLatestSession, newSessionId, saveSession, type Session } from './lib/sessions.js'
 
 async function ask(prompt: string): Promise<string | null> {
@@ -35,6 +36,7 @@ async function runTurn(session: Session, input: string, signal: AbortSignal) {
     if (signal.aborted) return markStopped()
 
     messages.push(...(await result.responseMessages))
+    session.messages = closeDanglingToolCalls(messages)
     const steps = (await result.steps).length
     console.log(`\n\n${usageLine(steps, await result.totalUsage)}\n`)
   } catch (error) {
@@ -47,7 +49,7 @@ async function runTurn(session: Session, input: string, signal: AbortSignal) {
 async function resumeLatest(session: Session) {
   const latest = await loadLatestSession()
   if (!latest) return console.log(dim('  no saved session\n'))
-  Object.assign(session, latest)
+  Object.assign(session, { ...latest, messages: closeDanglingToolCalls(latest.messages) })
   console.log(dim(`  resumed ${latest.id} · ${latest.messages.length} messages\n`))
 }
 
