@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://ai-sdk.dev">
+    <img src="https://ai-sdk.dev/og/docs?title=AI%20SDK" alt="Vercel AI SDK" width="600">
+  </a>
+</p>
+
 # Learning the Vercel AI SDK
 
 A learning repo. The goal: understand the [Vercel AI SDK](https://ai-sdk.dev) by building a **provider-agnostic coding agent harness** for the terminal, one phase at a time.
@@ -36,6 +42,19 @@ cli.ts ──► agent.ts (streamText + stopWhen) ──► model (swap in model
 | 7 | Safety (approval, deny list) | Done |
 | 8 | Polish (Ctrl+C, usage, sessions, output) | Done |
 | 9 | Provider swap | Next |
+
+## Vercel AI SDK docs
+
+| Page | Used for |
+|---|---|
+| [Introduction](https://ai-sdk.dev/docs/introduction) | The big picture |
+| [Generating text](https://ai-sdk.dev/docs/ai-sdk-core/generating-text) | `generateText`, `streamText`, messages |
+| [Tools and tool calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling) | `tool()`, zod schemas, multi-step loops (`stopWhen`) |
+| [Agents](https://ai-sdk.dev/docs/agents/overview) | Building agents on the tool loop |
+| [MCP tools](https://ai-sdk.dev/docs/ai-sdk-core/mcp-tools) | Plugging in external tool servers (optional later) |
+| [Cookbook](https://ai-sdk.dev/cookbook) | Ready recipes |
+
+The AI SDK changes between major versions, so check the docs against the `ai` version in `package.json` (currently `^7`).
 
 ## Run it
 
