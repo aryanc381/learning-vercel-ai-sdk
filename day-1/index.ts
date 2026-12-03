@@ -1,14 +1,13 @@
-import { ModelMessage, streamText, tool } from 'ai';
+import { ModelMessage, streamText, tool, isStepCount } from 'ai';
 import * as readline from 'node:readline/promises';
 import 'dotenv/config';
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { createWorkersAI } from 'workers-ai-provider';
 import { z } from 'zod';
 
-const cloudflare = createOpenAICompatible({
-    name: 'cloudflare',
-    baseURL: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
-    apiKey: process.env.CLOUDFLARE_API_TOKEN
-})
+const workersai = createWorkersAI({
+    accountId: process.env.CLOUDFLARE_ACCOUNT_ID!,
+    apiKey: process.env.CLOUDFLARE_API_TOKEN!,
+});
 
 const terminal = readline.createInterface({
     input: process.stdin,
@@ -24,7 +23,7 @@ async function main() {
     messages.push({ role: 'user', content: userInput });
 
     const result = streamText({
-      model: cloudflare(process.env.CLOUDFLARE_AI_MODEL!),
+      model: workersai(process.env.CLOUDFLARE_AI_MODEL!),
       messages,
       tools: {
         weather: tool({
@@ -33,26 +32,28 @@ async function main() {
                 location: z.string().describe('The location to get temperature for')
             }),
             execute: async ({ location }) => {
-                const temperature = Math.round(Math.random() * (90 - 32) + 32);
+                const temperature = Math.round(Math.random() * 45 - 5);
                 return {
                     location, temperature
                 }
             }
         }),
-      }
+      },
+      stopWhen: isStepCount(5),
+        onStepEnd: async ({ toolResults }) => {
+            if (toolResults.length) {
+            console.log(JSON.stringify(toolResults, null, 2));
+            }
+        },
     });
 
-    let fullResponse = '';
     process.stdout.write('\nAssistant: ');
     for await (const delta of result.textStream) {
-      fullResponse += delta;
       process.stdout.write(delta);
     }
     process.stdout.write('\n\n');
 
-    console.log(await result.toolCalls);
-    console.log(await result.toolResults);
-    messages.push({ role: 'assistant', content: fullResponse });
+    messages.push(...(await result.responseMessages));
   }
 }
 
