@@ -1,0 +1,56 @@
+# Learning the Vercel AI SDK
+
+A learning repo. The goal: understand the [Vercel AI SDK](https://ai-sdk.dev) by building a **provider-agnostic coding agent harness** for the terminal, one phase at a time.
+
+## What's inside
+
+| Folder | What it is |
+|---|---|
+| [`chat-completion-tools/`](./chat-completion-tools) | First steps: a streaming chat in the terminal with tools (`weather`, unit conversion), multi-step calls, and a custom Cloudflare Workers AI provider |
+| [`coding-agent-loop/`](./coding-agent-loop) | The main project: a terminal coding agent that reads files, edits code, runs scripts and loops until the task is done. Its README has the phase plan, tools and file structure |
+| [`harness-dummy-repo/`](./harness-dummy-repo) | A small repo the agent built as a test of the harness (the `venv/` inside is generated and not tracked) |
+
+## The coding agent in one picture
+
+```
+You type a task
+      │
+      ▼
+cli.ts ──► agent.ts (streamText + stopWhen) ──► model (swap in model.ts)
+              │   ▲
+   tool call  │   │ result
+              ▼   │
+   list_files · read_file · write_file · edit_file · bash
+              │
+   path jail · deny list · y/n approval
+```
+
+## Progress
+
+| Phase | Topic | Status |
+|---|---|---|
+| 0-1 | Setup, model and chat | Done |
+| 2-3 | Read-only tools, agent loop | Done |
+| 4-5 | Write tools, run scripts | Done |
+| 6 | System prompt | Done |
+| 7 | Safety (approval, deny list) | Done |
+| 8 | Polish (Ctrl+C, usage, sessions, output) | Done |
+| 9 | Provider swap | Next |
+
+## Run it
+
+```bash
+cd coding-agent-loop
+pnpm install
+pnpm run sunday
+```
+
+Create a `.env` in `coding-agent-loop/` first (it is gitignored) with:
+
+```
+CLOUDFLARE_ACCOUNT_ID=...
+CLOUDFLARE_API_TOKEN=...
+CLOUDFLARE_AI_MODEL=...
+```
+
+The agent edits files and runs shell commands, so try it in a scratch folder. It asks for your `y` / `n` before every write, edit and command.
