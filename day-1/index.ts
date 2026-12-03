@@ -27,16 +27,30 @@ async function main() {
       messages,
       tools: {
         weather: tool({
-            description: 'Get the weather in a location in celsius',
+            description: 'Get the weather in a location in farenheit',
             inputSchema: z.object({
                 location: z.string().describe('The location to get temperature for')
             }),
             execute: async ({ location }) => {
-                const temperature = Math.round(Math.random() * 45 - 5);
+                const temperature = Math.round(Math.random() * (90 - 32) + 32);
                 return {
                     location, temperature
                 }
             }
+        }),
+        convertFahrenheitToCelsius: tool({
+          description: 'Convert a temperature in fahrenheit to celsius',
+          inputSchema: z.object({
+            temperature: z
+              .number()
+              .describe('The temperature in fahrenheit to convert'),
+          }),
+          execute: async ({ temperature }) => {
+            const celsius = Math.round((temperature - 32) * (5 / 9));
+            return {
+              celsius,
+            };
+          },
         }),
       },
       stopWhen: isStepCount(5),
