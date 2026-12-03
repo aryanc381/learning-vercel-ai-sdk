@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "sunday": "tsx src/index.ts",
     "test": "tsx --test src/lib/*.test.ts"
   },
   "keywords": [],
