@@ -1,7 +1,8 @@
-import { ModelMessage, streamText } from 'ai';
+import { ModelMessage, streamText, tool } from 'ai';
 import * as readline from 'node:readline/promises';
 import 'dotenv/config';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { z } from 'zod';
 
 const cloudflare = createOpenAICompatible({
     name: 'cloudflare',
@@ -25,6 +26,20 @@ async function main() {
     const result = streamText({
       model: cloudflare(process.env.CLOUDFLARE_AI_MODEL!),
       messages,
+      tools: {
+        weather: tool({
+            description: 'Get the weather in a location in celsius',
+            inputSchema: z.object({
+                location: z.string().describe('The location to get temperature for')
+            }),
+            execute: async ({ location }) => {
+                const temperature = Math.round(Math.random() * (90 - 32) + 32);
+                return {
+                    location, temperature
+                }
+            }
+        }),
+      }
     });
 
     let fullResponse = '';
@@ -35,6 +50,8 @@ async function main() {
     }
     process.stdout.write('\n\n');
 
+    console.log(await result.toolCalls);
+    console.log(await result.toolResults);
     messages.push({ role: 'assistant', content: fullResponse });
   }
 }
