@@ -11,10 +11,10 @@ export const writeFileTool = tool({
     path: z.string().describe('File path relative to the project root'),
     content: z.string().describe('The full content of the file'),
   }),
-  execute: async ({ path, content }) => {
+  execute: async ({ path, content }, { abortSignal }) => {
     try {
       const full = resolveInRoot(path)
-      if (!(await approve(`write ${path} (${content.length} characters)`))) return { error: 'user denied' }
+      if (!(await approve(`write ${path} (${content.length} characters)`, abortSignal))) return { error: 'user denied' }
       await mkdir(nodePath.dirname(full), { recursive: true })
       await writeFile(full, content, 'utf8')
       return `wrote ${path} (${content.length} characters)`
