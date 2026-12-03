@@ -2,6 +2,7 @@ import { tool } from 'ai'
 import { z } from 'zod'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolveInRoot } from '../lib/paths.js'
+import { approve } from '../lib/approve.js'
 
 export const editFile = tool({
   description: 'Replace one exact piece of text in an existing file. `old` must match the file exactly once, so include enough surrounding lines to make it unique. Read the file first',
@@ -17,6 +18,7 @@ export const editFile = tool({
       const matches = text.split(old).length - 1
       if (matches === 0) return { error: 'old text not found. Read the file again and copy it exactly' }
       if (matches > 1) return { error: `old text matches ${matches} times. Include more surrounding lines` }
+      if (!(await approve(`edit ${path}\n- ${old}\n+ ${replacement}`))) return { error: 'user denied' }
       await writeFile(full, text.replace(old, () => replacement), 'utf8')
       return `edited ${path}`
     } catch (e) {

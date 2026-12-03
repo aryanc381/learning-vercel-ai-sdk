@@ -1,13 +1,8 @@
 import { ModelMessage } from 'ai';
-import * as readline from 'node:readline/promises'
 import { runAgent } from './agent.js'
+import { terminal } from './lib/terminal.js'
 
 export async function startCli() {
-    const terminal = readline.createInterface({
-        input: process.stdin,
-        output: process.stdout
-    });
-
     const messages: ModelMessage[] = [];
 
     while(true) {
